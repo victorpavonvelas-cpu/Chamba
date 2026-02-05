@@ -421,7 +421,7 @@
             color: white;
             padding: 1rem 1.5rem;
             border-radius: 6px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
             animation: slideIn 0.3s ease;
             display: flex;
             align-items: center;
@@ -587,7 +587,7 @@
 
                 <div class="form-group">
                     <label>Unidad de medida:</label>
-                    <div style="display: flex; gap: 1rem; margin-bottom: 0.5rem;">
+                    converting <div style="display: flex; gap: 1rem; margin-bottom: 0.5rem;">
                         <label style="font-weight: normal; cursor: pointer;">
                             <input type="radio" name="move-unit" value="box" checked onchange="toggleMoveUnit()"> Cajas
                         </label>
@@ -738,9 +738,7 @@
             if (inventory.some(i => i.code === code)) {
                 showToast('Ya existe un producto con ese código', 'error');
                 return;
-            }
-
-            const newProduct = {
+            Product = {
                 id: Date.now(),
                 code, name, brand, piecesPerBox, minStock, 
                 boxes: 0, pieces: 0
@@ -835,11 +833,14 @@
             } else {
                 lowList.innerHTML = lowItems.map(i => `
                     <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem; border-bottom:1px dashed var(--border); padding-bottom:0.25rem;">
-                        <div>
+                        <div style="flex: 1; padding-right: 10px;">
                             <span class="code-tag">${i.code}</span>
                             ${i.name}
                         </div>
-                        <strong style="color:var(--danger)">${i.boxes} cajas</strong>
+                        <div style="text-align: right;">
+                            <div style="color:var(--danger); font-weight:bold;">${i.boxes} cajas</div>
+                            <div style="font-size: 0.8rem; color: var(--text-light);">(Normal: ${i.minStock})</div>
+                        </div>
                     </div>
                 `).join('');
             }
@@ -910,7 +911,6 @@
             const p = inventory[productIndex];
 
             if (type === 'in') {
-                // AGREGAR: Directo, sin convertir piezas a cajas
                 if (unit === 'box') {
                     p.boxes += qty;
                 } else {
@@ -927,11 +927,9 @@
                 }
 
             } else {
-                // RETIRAR: Lógica estricta para evitar negativos
                 let removeBoxes = (unit === 'box') ? qty : 0;
                 let removePieces = (unit === 'piece') ? qty : 0;
 
-                // Calcular total disponible en piezas absolutas
                 const totalAvailablePieces = (p.boxes * p.piecesPerBox) + p.pieces;
                 const totalRequestPieces = (removeBoxes * p.piecesPerBox) + removePieces;
 
@@ -940,23 +938,15 @@
                     return;
                 }
 
-                // Restar
                 if (unit === 'box') {
                     p.boxes -= qty;
                 } else {
-                    // Si quitamos piezas sueltas
                     if (p.pieces >= removePieces) {
-                        // Tenemos suficientes sueltas, restar directo
                         p.pieces -= removePieces;
                     } else {
-                        // No tenemos suficientes sueltas, tomar de una caja
-                        // Cuántas nos faltan?
                         const deficit = removePieces - p.pieces;
-                        // Tomamos una caja (restando 1 caja)
                         p.boxes -= 1;
-                        // Convertimos esa caja a piezas disponibles
                         const boxConverted = p.piecesPerBox;
-                        // El nuevo stock suelto es: (lo que quedaba de la caja convertida) - el deficit original
                         p.pieces = boxConverted - deficit; 
                     }
                 }
