@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestor de Inventario de Bodega</title>
-    <!-- Librería para el escáner de códigos (Html5-Qrcode) -->
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
     <style>
         :root {
@@ -34,7 +33,6 @@
             min-height: 100vh;
         }
 
-        /* Header */
         header {
             background-color: var(--primary);
             color: white;
@@ -64,7 +62,6 @@
             gap: 0.5rem;
         }
 
-        /* Layout */
         main {
             padding: 1rem;
             max-width: 1200px;
@@ -79,7 +76,6 @@
             }
         }
 
-        /* Navigation Tabs */
         .tabs {
             display: flex;
             gap: 1rem;
@@ -106,7 +102,6 @@
             margin-bottom: -2px;
         }
 
-        /* Sections */
         .section {
             display: none;
             animation: fadeIn 0.3s ease;
@@ -121,7 +116,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Controls Area */
         .controls {
             display: flex;
             flex-direction: column;
@@ -195,11 +189,12 @@
         .btn-remove { background-color: var(--danger); color: white; }
         .btn-remove:hover { background-color: #b91c1c; }
 
+        .btn-delete { background-color: #4b5563; color: white; }
+        .btn-delete:hover { background-color: #374151; }
+
         .btn-small { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
-        
         .btn-full { width: 100%; }
 
-        /* Dashboard Cards */
         .dashboard-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -224,7 +219,6 @@
 
         .card h3 { margin-bottom: 1rem; color: var(--text-light); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; }
 
-        /* Inventory Table */
         .table-container {
             background: var(--card-bg);
             border-radius: 8px;
@@ -281,7 +275,6 @@
             margin-right: 5px;
         }
 
-        /* Modals */
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -344,7 +337,6 @@
         .btn-secondary { background: #e5e7eb; color: var(--text); }
         .btn-secondary:hover { background: #d1d5db; }
 
-        /* Toggle Switch */
         .switch-container {
             display: flex;
             align-items: center;
@@ -394,7 +386,6 @@
         input:checked + .slider { background-color: var(--primary); }
         input:checked + .slider:before { transform: translateX(24px); }
 
-        /* Scanner Area */
         #reader {
             width: 100%;
             border-radius: 8px;
@@ -407,7 +398,6 @@
             border-radius: 8px;
         }
 
-        /* Toast Notifications */
         .toast-container {
             position: fixed;
             bottom: 20px;
@@ -447,7 +437,6 @@
             to { transform: translateX(0); opacity: 1; }
         }
 
-        /* Empty State */
         .empty-state {
             text-align: center;
             padding: 3rem 1rem;
@@ -481,7 +470,6 @@
     </header>
 
     <main>
-        <!-- Navigation -->
         <nav class="tabs">
             <button class="tab-btn active" onclick="switchTab('dashboard')">Resumen</button>
             <button class="tab-btn" onclick="switchTab('inventory')">Inventario Completo</button>
@@ -490,16 +478,13 @@
         <!-- DASHBOARD SECTION -->
         <section id="dashboard" class="section active">
             <div class="dashboard-grid">
-                <!-- Low Stock Alert Card -->
                 <div class="card warning" id="low-stock-card">
                     <h3>⚠️ Productos con Stock Bajo</h3>
                     <div id="low-stock-list">
-                        <!-- Filled by JS -->
                         <p class="empty-state">No hay alertas de stock.</p>
                     </div>
                 </div>
 
-                <!-- Quick Actions/Stats -->
                 <div class="card">
                     <h3>📊 Resumen Rápido</h3>
                     <p>Total de Productos: <strong id="total-products">0</strong></p>
@@ -522,7 +507,6 @@
                 </div>
                 <select id="brand-filter" onchange="renderInventory()">
                     <option value="all">Todas las Marcas</option>
-                    <!-- Filled by JS -->
                 </select>
             </div>
 
@@ -565,9 +549,7 @@
                 <div class="form-group">
                     <label>Marca</label>
                     <input type="text" id="prod-brand" required list="brand-list-suggestions">
-                    <datalist id="brand-list-suggestions">
-                        <!-- Populated dynamically -->
-                    </datalist>
+                    <datalist id="brand-list-suggestions"></datalist>
                 </div>
                 <div class="form-group">
                     <label>Piezas por Caja</label>
@@ -584,7 +566,7 @@
         </div>
     </div>
 
-    <!-- MODAL: MOVEMENT (ADD/REMOVE) -->
+    <!-- MODAL: MOVEMENT -->
     <div id="modal-move" class="modal-overlay">
         <div class="modal">
             <button class="close-modal-btn" onclick="closeModal('modal-move')">&times;</button>
@@ -593,9 +575,8 @@
             
             <form id="form-move">
                 <input type="hidden" id="move-id">
-                <input type="hidden" id="move-type"> <!-- 'in' or 'out' -->
+                <input type="hidden" id="move-type">
 
-                <!-- Modo Rápido Switch -->
                 <div class="switch-container" id="quick-mode-container">
                     <span class="switch-label">Modo Ingreso Rápido (No cerrar ventana)</span>
                     <label class="switch">
@@ -629,15 +610,29 @@
         </div>
     </div>
 
+    <!-- MODAL: DELETE CONFIRMATION -->
+    <div id="modal-delete" class="modal-overlay">
+        <div class="modal" style="text-align: center;">
+            <h2 style="color: var(--danger)">⚠️ Eliminar Producto</h2>
+            <p style="margin-bottom: 1.5rem;">¿Estás seguro de que quieres eliminar este producto del inventario? Esta acción no se puede deshacer.</p>
+            <div style="background: #f3f4f6; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem; text-align: left;">
+                <strong>Producto:</strong> <span id="delete-prod-name"></span><br>
+                <strong>Código:</strong> <span id="delete-prod-code"></span>
+            </div>
+            <div class="modal-actions" style="justify-content: center;">
+                <button class="btn btn-secondary" onclick="closeModal('modal-delete')">Cancelar</button>
+                <button class="btn btn-remove" id="btn-confirm-delete">Sí, Eliminar</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: SCANNER -->
     <div id="modal-scanner" class="modal-overlay">
         <div class="modal">
             <button class="close-modal-btn" onclick="stopScanner(); closeModal('modal-scanner')">&times;</button>
             <h2>Escanear Producto</h2>
             <p style="font-size: 0.9rem; margin-bottom: 1rem;">Apunta la cámara al código de barras o QR.</p>
-            
             <div id="reader"></div>
-            
             <div class="modal-actions" style="margin-top: 1rem;">
                 <button class="btn btn-secondary" onclick="stopScanner(); closeModal('modal-scanner')">Cancelar</button>
             </div>
@@ -649,7 +644,6 @@
         <div class="modal">
             <button class="close-modal-btn" onclick="closeModal('modal-settings')">&times;</button>
             <h2>Configurar Stock Normal</h2>
-            <p>Define cuántas cajas suelen haber normalmente.</p>
             <br>
             <form id="form-settings">
                 <input type="hidden" id="settings-id">
@@ -664,7 +658,6 @@
         </div>
     </div>
 
-    <!-- Toast Container -->
     <div class="toast-container" id="toast-container"></div>
 
     <script>
@@ -702,10 +695,8 @@
         function switchTab(tabId) {
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
-            
             const clickedBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => btn.getAttribute('onclick').includes(tabId));
             if(clickedBtn) clickedBtn.classList.add('active');
-
             document.getElementById(tabId).classList.add('active');
 
             if(tabId === 'inventory') renderInventory();
@@ -751,13 +742,8 @@
 
             const newProduct = {
                 id: Date.now(),
-                code,
-                name,
-                brand,
-                piecesPerBox,
-                minStock, 
-                boxes: 0,
-                pieces: 0
+                code, name, brand, piecesPerBox, minStock, 
+                boxes: 0, pieces: 0
             };
 
             inventory.push(newProduct);
@@ -819,7 +805,7 @@
                         </div>
                         <div class="unit-info">${item.piecesPerBox} pzas/caja</div>
                     </td>
-                    <td><span class="badge">${item.brand}</span></td>
+                    <td><span class="badge">${item.brand}</span></span></td>
                     <td>
                         <strong>${item.boxes}</strong> cajas<br>
                         <small>${item.pieces} piezas sueltas</small>
@@ -829,6 +815,7 @@
                         <button class="btn btn-add btn-small" onclick="openMoveModal(${item.id}, 'in')" title="Agregar Mercancía">+</button>
                         <button class="btn btn-remove btn-small" onclick="openMoveModal(${item.id}, 'out')" title="Despachar/Ruta">-</button>
                         <button class="btn btn-secondary btn-small" onclick="openSettingsModal(${item.id})" title="Configurar Stock Normal">⚙️</button>
+                        <button class="btn btn-delete btn-small" onclick="openDeleteModal(${item.id})" title="Eliminar Producto">🗑️</button>
                     </td>
                 `;
                 tbody.appendChild(tr);
@@ -870,7 +857,7 @@
             }
         }
 
-        // --- MOVEMENT LOGIC ---
+        // --- MOVEMENT LOGIC (STRICT NO AUTO-CONVERT) ---
         function openMoveModal(id, type) {
             const product = inventory.find(i => i.id === id);
             if(!product) return;
@@ -879,8 +866,6 @@
             document.getElementById('move-type').value = type;
             document.getElementById('move-product-name').innerHTML = `<span class="code-tag">${product.code}</span> ${product.name}`;
             document.getElementById('move-qty').value = 1;
-            
-            // Reset Quick Mode
             document.getElementById('quick-mode-toggle').checked = false;
 
             document.getElementsByName('move-unit').forEach(r => {
@@ -900,7 +885,7 @@
                 title.innerText = 'Retirar Producto (Ruta/Entrega)';
                 btn.className = 'btn btn-remove';
                 btn.innerText = 'Despachar';
-                document.getElementById('quick-mode-container').style.display = 'none'; // No quick mode for dispatch
+                document.getElementById('quick-mode-container').style.display = 'none';
             }
             openModal('modal-move');
         }
@@ -922,37 +907,60 @@
             const productIndex = inventory.findIndex(i => i.id === id);
             if (productIndex === -1) return;
 
-            let piecesChange = 0;
-            if (unit === 'box') {
-                piecesChange = qty * inventory[productIndex].piecesPerBox;
-            } else {
-                piecesChange = qty;
-            }
-
-            const currentTotal = (inventory[productIndex].boxes * inventory[productIndex].piecesPerBox) + inventory[productIndex].pieces;
+            const p = inventory[productIndex];
 
             if (type === 'in') {
-                inventory[productIndex].pieces += piecesChange;
-                normalizeStock(productIndex);
-                logActivity(`Entrada: [${inventory[productIndex].code}] +${qty} ${unit === 'box'?'cajas':'piezas'}`);
+                // AGREGAR: Directo, sin convertir piezas a cajas
+                if (unit === 'box') {
+                    p.boxes += qty;
+                } else {
+                    p.pieces += qty;
+                }
+                logActivity(`Entrada: [${p.code}] +${qty} ${unit === 'box'?'cajas':'piezas'}`);
                 showToast('Stock agregado');
                 
                 if (isQuickMode) {
-                    // Reset fields for next entry but keep modal open
                     document.getElementById('move-qty').value = 1;
                     document.getElementById('move-qty').focus();
                     saveData(); 
-                    return; // Don't close modal
+                    return;
                 }
 
             } else {
-                if (piecesChange > currentTotal) {
+                // RETIRAR: Lógica estricta para evitar negativos
+                let removeBoxes = (unit === 'box') ? qty : 0;
+                let removePieces = (unit === 'piece') ? qty : 0;
+
+                // Calcular total disponible en piezas absolutas
+                const totalAvailablePieces = (p.boxes * p.piecesPerBox) + p.pieces;
+                const totalRequestPieces = (removeBoxes * p.piecesPerBox) + removePieces;
+
+                if (totalRequestPieces > totalAvailablePieces) {
                     showToast('No hay suficiente stock para retirar esa cantidad', 'error');
                     return;
                 }
-                inventory[productIndex].pieces -= piecesChange;
-                normalizeStock(productIndex);
-                logActivity(`Salida: [${inventory[productIndex].code}] -${qty} ${unit === 'box'?'cajas':'piezas'}`);
+
+                // Restar
+                if (unit === 'box') {
+                    p.boxes -= qty;
+                } else {
+                    // Si quitamos piezas sueltas
+                    if (p.pieces >= removePieces) {
+                        // Tenemos suficientes sueltas, restar directo
+                        p.pieces -= removePieces;
+                    } else {
+                        // No tenemos suficientes sueltas, tomar de una caja
+                        // Cuántas nos faltan?
+                        const deficit = removePieces - p.pieces;
+                        // Tomamos una caja (restando 1 caja)
+                        p.boxes -= 1;
+                        // Convertimos esa caja a piezas disponibles
+                        const boxConverted = p.piecesPerBox;
+                        // El nuevo stock suelto es: (lo que quedaba de la caja convertida) - el deficit original
+                        p.pieces = boxConverted - deficit; 
+                    }
+                }
+                logActivity(`Salida: [${p.code}] -${qty} ${unit === 'box'?'cajas':'piezas'}`);
                 showToast('Stock retirado');
             }
 
@@ -960,18 +968,29 @@
             saveData();
         });
 
-        function normalizeStock(index) {
-            const p = inventory[index];
-            const totalPieces = (p.boxes * p.piecesPerBox) + p.pieces;
-            
-            if (totalPieces < 0) {
-                 p.boxes = 0;
-                 p.pieces = 0;
-                 return;
-            }
+        // --- DELETE LOGIC ---
+        function openDeleteModal(id) {
+            const product = inventory.find(i => i.id === id);
+            if(!product) return;
 
-            p.boxes = Math.floor(totalPieces / p.piecesPerBox);
-            p.pieces = totalPieces % p.piecesPerBox;
+            document.getElementById('delete-prod-name').innerText = product.name;
+            document.getElementById('delete-prod-code').innerText = product.code;
+            document.getElementById('btn-confirm-delete').onclick = () => {
+                deleteProduct(id);
+            };
+            openModal('modal-delete');
+        }
+
+        function deleteProduct(id) {
+            const index = inventory.findIndex(i => i.id === id);
+            if (index !== -1) {
+                const prod = inventory[index];
+                inventory.splice(index, 1);
+                logActivity(`Eliminado: [${prod.code}] ${prod.name}`);
+                showToast('Producto eliminado permanentemente');
+                saveData();
+            }
+            closeModal('modal-delete');
         }
 
         // --- SETTINGS LOGIC ---
@@ -1002,7 +1021,6 @@
         // --- SCANNER LOGIC ---
         function openScanner() {
             openModal('modal-scanner');
-            // Need a small delay for the modal to render before starting camera
             setTimeout(() => {
                 html5QrCode = new Html5Qrcode("reader");
                 const config = { fps: 10, qrbox: { width: 250, height: 250 } };
@@ -1025,26 +1043,20 @@
         }
 
         function onScanSuccess(decodedText, decodedResult) {
-            // Stop scanning temporarily
             stopScanner();
-            
-            // Find product
             const product = inventory.find(i => i.code === decodedText);
             
             if (product) {
                 closeModal('modal-scanner');
                 showToast(`Producto encontrado: ${product.name}`);
-                // Open movement modal immediately in ADD mode
                 openMoveModal(product.id, 'in');
             } else {
                 showToast(`Código ${decodedText} no encontrado`, 'error');
-                // Re-open scanner after a delay or ask to create product
                 setTimeout(() => {
                     openScanner(); 
                 }, 2000);
             }
         }
-
     </script>
 </body>
 </html>
