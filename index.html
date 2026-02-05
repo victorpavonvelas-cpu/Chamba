@@ -587,7 +587,7 @@
 
                 <div class="form-group">
                     <label>Unidad de medida:</label>
-                    converting <div style="display: flex; gap: 1rem; margin-bottom: 0.5rem;">
+                    <div style="display: flex; gap: 1rem; margin-bottom: 0.5rem;">
                         <label style="font-weight: normal; cursor: pointer;">
                             <input type="radio" name="move-unit" value="box" checked onchange="toggleMoveUnit()"> Cajas
                         </label>
@@ -738,7 +738,10 @@
             if (inventory.some(i => i.code === code)) {
                 showToast('Ya existe un producto con ese código', 'error');
                 return;
-            Product = {
+            }
+
+            // CORREGIDO: Aquí estaba el error, se cambió Product por newProduct correctamente
+            const newProduct = {
                 id: Date.now(),
                 code, name, brand, piecesPerBox, minStock, 
                 boxes: 0, pieces: 0
